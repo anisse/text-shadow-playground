@@ -1,0 +1,109 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<body style="background: black;">
+<style>
+#emoji {
+	text-shadow: 0 0 8px white;
+    font-size: 90px;
+}
+* {
+    color: white;
+}
+</style>
+<br/>
+<span id="emoji" contenteditable="true">🇦🇫©️🚲🌐😀🇧🇪A</span>
+<script>
+    var inputs = {};
+    function setShadow(element) {
+        let size = inputs.shadow_size.value;
+        let color = inputs.color.value;
+        let layers = inputs.layers.value;
+        let alpha = inputs.alpha.value;
+        alpha = Number(alpha).toString(16).padStart(2, '0');
+        let base = `0 0 ${size}px ${color}${alpha}`;
+        let style = base;
+        for (i = 1; i < layers; i++) {
+            style = style + ", " + base;
+        }
+        element.style.textShadow = style;
+    }
+    let targets = [
+        {
+            "name": "Font size",
+            "id": "size",
+            "unit": "px",
+            "min": 20,
+            "max": 190,
+            "value": 90,
+            "type": "range",
+            "modifier": (element, value) => {
+                element.style.fontSize = value;
+            },
+        },
+        {
+            "name": "Shadow size",
+            "id": "shadow_size",
+            "unit": "px",
+            "min": 0,
+            "max": 90,
+            "value": 14,
+            "type": "range",
+            "modifier": (element, _value) => {
+                setShadow(element);
+            },
+        },
+        {
+            "name": "Shadow layers",
+            "id": "layers",
+            "unit": "",
+            "min": 1,
+            "max": 12,
+            "value": 1,
+            "type": "range",
+            "modifier": (element, _value) => {
+                setShadow(element);
+            },
+        },
+        {
+            "name": "Color",
+            "id": "color",
+            "unit": "",
+            "value": "#ffffff",
+            "type": "color",
+            "extra": "alpha",
+            "modifier": (element, _value) => {
+                setShadow(element);
+            },
+        },
+        {
+            "name": "Alpha",
+            "id": "alpha",
+            "unit": "",
+            "value": "255",
+            "min": 0,
+            "max": 255,
+            "type": "range",
+            "modifier": (element, _value) => {
+                setShadow(element);
+            },
+        },
+    ];
+    let emoji = document.getElementById("emoji");
+    for (let t of targets) {
+        let control = document.createElement("div");
+        control.innerHTML = `${t.name} <input id="${t.id}" type="${t.type}" min="${t.min}" max="${t.max}" value="${t.value}" ${t.extra}/> <span id="${t.id + "_val"}">${t.value}</span>${t.unit}`;
+        document.body.insertBefore(control, emoji);
+        inputs[t.id] = document.getElementById(t.id);
+
+        document.getElementById(t.id).addEventListener("input", (e) => {
+            document.getElementById(t.id + "_val").innerText = e.target.value;
+            t.modifier(emoji, e.target.value);
+        });
+    }
+    for (let t of targets) {
+        t.modifier(emoji, t.value);
+    }
+</script>
+</body>
+</html>
